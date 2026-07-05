@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Student Attendance System — Device Fingerprint + Geofencing
 
 A Node.js/Express/MongoDB attendance system for Anand Agricultural University.
@@ -107,3 +108,6 @@ Report** button that generates a report via `services/reportService.js`
 - Device fingerprints and GPS coordinates are personal data tied to
   identifiable students — apply your institution's data retention and
   privacy policies accordingly.
+=======
+# Student-Attendance-system-with-current-location
+>>>>>>> 228ede55972aff80750dd103019c70a0f773b767
