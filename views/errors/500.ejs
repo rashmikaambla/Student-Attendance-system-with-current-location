@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<%- include('../partials/head') %>
+<body>
+  <%- include('../partials/brandbar') %>
+  <div class="page">
+    <div class="card">
+      <p class="eyebrow">Error</p>
+      <h1 class="title">Something went wrong</h1>
+      <p class="subtitle"><%= typeof message !== 'undefined' ? message : 'Please try again.' %></p>
+      <a href="/" class="btn btn-primary" style="text-decoration:none;">Go Home</a>
+    </div>
+  </div>
+</body>
+</html>

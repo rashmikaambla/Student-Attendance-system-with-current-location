@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<%- include('../partials/head') %>
+<body>
+  <%- include('../partials/brandbar') %>
+  <div class="page">
+    <div class="card card--dashboard">
+      <p class="eyebrow">Dashboard</p>
+      <h1 class="title">Hello, <%= studentName %></h1>
+      <p class="subtitle">Reg. No. <%= registrationNumber %></p>
+
+      <div class="status-strip">
+        <span class="status-dot <%= windowOpen ? 'status-dot--open' : 'status-dot--closed' %>"></span>
+        <span>
+          <% if (windowOpen) { %>
+            Attendance window is open (<%= windowStartLabel %>–<%= windowEndLabel %>)
+          <% } else { %>
+            Attendance opens daily <%= windowStartLabel %>–<%= windowEndLabel %>
+          <% } %>
+        </span>
+      </div>
+
+      <% if (alreadyMarked) { %>
+        <div class="alert alert-info">Attendance already submitted today. Come back tomorrow.</div>
+      <% } %>
+
+      <div class="attendance-action">
+        <button id="attendanceBtn" class="btn btn-accent" <%= (!windowOpen || alreadyMarked) ? 'disabled' : '' %> style="max-width: 260px; margin: 0 auto;">
+          Take Attendance
+        </button>
+        <div id="attendanceResult" class="attendance-result"></div>
+      </div>
+
+      <form method="POST" action="/student/logout" style="margin-top: 28px;">
+        <button type="submit" class="btn btn-ghost">Log Out</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/fingerprint.js"></script>
+  <script>
+    (function () {
+      const btn = document.getElementById('attendanceBtn');
+      const resultEl = document.getElementById('attendanceResult');
+
+      function showResult(kind, message) {
+        resultEl.className = 'attendance-result visible ' + kind;
+        resultEl.textContent = message;
+      }
+
+      function getLocation() {
+  return new Promise((resolve) => {
+
+    if (!navigator.geolocation) {
+      console.error("Geolocation is not supported by this browser.");
+
+      resolve({
+        latitude: null,
+        longitude: null
+      });
+
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+
+      (pos) => {
+
+        console.log("===== DEVICE LOCATION =====");
+        console.log("Latitude  :", pos.coords.latitude);
+        console.log("Longitude :", pos.coords.longitude);
+        console.log("Accuracy  :", pos.coords.accuracy, "meters");
+        console.log("===========================");
+
+        resolve({
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude
+        });
+
+      },
+
+      (err) => {
+
+        console.error("Location Error:", err);
+
+        resolve({
+          latitude: null,
+          longitude: null
+        });
+
+      },
+
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 0
+      }
+
+    );
+
+  });
+}
+      btn.addEventListener('click', async function () {
+        btn.disabled = true;
+        showResult('pending', 'Verifying device and location…');
+
+        try {
+          const currentFingerprint = DeviceFingerprint.generate();
+          const { latitude, longitude } = await getLocation();
+
+          const response = await fetch('/student/attendance', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ currentFingerprint, latitude, longitude }),
+          });
+
+          const data = await response.json();
+
+          if (
+    data.outcome === 'PRESENT' ||
+    data.outcome === 'OUTSIDE_CAMPUS'
+) {
+
+    showResult(
+        data.outcome === 'PRESENT' ? 'present' : 'denied',
+        data.message
+    );
+
+    btn.disabled = true;
+    btn.textContent = "Attendance Submitted";
+
+}
+else if (data.outcome === 'ALREADY_SUBMITTED') {
+
+    showResult('denied', data.message);
+
+    btn.disabled = true;
+    btn.textContent = "Attendance Submitted";
+
+}
+else {
+
+    showResult('denied', data.message);
+
+    // DEVICE_MISMATCH, LOCATION_UNAVAILABLE વગેરે માટે ફરી try કરી શકે
+    btn.disabled = false;
+    btn.textContent = "Take Attendance";
+
+}
+        } catch (err) {
+  showResult('denied', 'Something went wrong. Please check your connection and try again.');
+  btn.disabled = false;
+  btn.textContent = "Take Attendance";
+  }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<%- include('../partials/head') %>
+<body>
+  <%- include('../partials/brandbar') %>
+  <div class="page">
+    <div class="card card--wide">
+      <p class="eyebrow">Admin</p>
+      <h1 class="title">Attendance Overview</h1>
+      <p class="subtitle">Records for <%= selectedDate %></p>
+
+      <form method="GET" action="/admin/dashboard" class="toolbar">
+        <div class="field" style="margin-bottom: 0;">
+          <label for="date">Filter by date</label>
+          <input type="date" id="date" name="date" value="<%= selectedDate %>" onchange="this.form.submit()" />
+        </div>
+        <a href="/admin/report/download?date=<%= selectedDate %>" class="btn btn-accent" style="width: auto; padding: 11px 18px; text-decoration:none;">Download PDF Report</a>
+      </form>
+
+      <div class="stat-grid">
+        <div class="stat-tile">
+          <div class="num"><%= stats.totalStudents %></div>
+          <div class="lbl">Registered Students</div>
+        </div>
+        <div class="stat-tile">
+          <div class="num"><%= stats.presentStudents %></div>
+          <div class="lbl">Present Today</div>
+        </div>
+        <div class="stat-tile">
+          <div class="num"><%= stats.absentStudents %></div>
+          <div class="lbl">Absent</div>
+        </div>
+        <div class="stat-tile">
+          <div class="num"><%= stats.studentsInsideCampus %></div>
+          <div class="lbl">Inside Campus</div>
+        </div>
+        <div class="stat-tile">
+          <div class="num"><%= stats.studentsOutsideCampus %></div>
+          <div class="lbl">Outside Campus</div>
+        </div>
+        <div class="stat-tile">
+          <div class="num"><%= stats.deviceChangedAttempts %></div>
+          <div class="lbl">Device Mismatch Attempts</div>
+        </div>
+      </div>
+
+      <table class="records">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Reg. No.</th>
+            <th>Time</th>
+            <th>Status</th>
+            <th>Match %</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% details.forEach(function (row) { %>
+            <tr>
+              <td style="font-family: var(--font-body);"><%= row.name %></td>
+              <td><%= row.registrationNumber %></td>
+              <td><%= row.attendanceTime %></td>
+              <td>
+                <% if (row.attendanceStatus === 'PRESENT') { %>
+                  <span class="pill pill-present">Present</span>
+                <% } else if (row.attendanceStatus === 'DEVICE_MISMATCH') { %>
+                  <span class="pill pill-mismatch">Device Mismatch</span>
+                <% } else if (row.attendanceStatus === 'OUTSIDE_CAMPUS') { %>
+                  <span class="pill pill-outside">Outside Campus</span>
+                <% } else { %>
+                  <span class="pill pill-absent">Absent</span>
+                <% } %>
+              </td>
+              <td><%= row.fingerprintMatchPercentage !== null ? row.fingerprintMatchPercentage + '%' : '-' %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+
+      <form method="POST" action="/admin/logout" style="margin-top: 24px;">
+        <button type="submit" class="btn btn-ghost" style="width: auto; padding: 10px 18px;">Log Out</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

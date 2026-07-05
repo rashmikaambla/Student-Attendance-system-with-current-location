@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<%- include('../partials/head') %>
+<body>
+  <%- include('../partials/brandbar') %>
+  <div class="page">
+    <div class="card">
+      <p class="eyebrow">Done</p>
+      <h1 class="title">You're registered</h1>
+      <div class="alert alert-success">Your device has been linked to registration number <strong><%= registrationNumber %></strong>.</div>
+      <p class="subtitle" style="margin-bottom: 24px;">Keep using this same device for attendance — switching devices later will require you to contact the administration.</p>
+      <a href="/student/login" class="btn btn-primary" style="text-decoration:none;">Continue to Login</a>
+    </div>
+  </div>
+</body>
+</html>

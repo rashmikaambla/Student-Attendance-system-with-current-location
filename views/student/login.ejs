@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<%- include('../partials/head') %>
+<body>
+  <%- include('../partials/brandbar') %>
+  <div class="page">
+    <div class="card">
+      <p class="eyebrow">Welcome back</p>
+      <h1 class="title">Student Login</h1>
+      <p class="subtitle">Enter your registration number to continue.</p>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <form method="POST" action="/student/login">
+        <div class="field">
+          <label for="registrationNumber">Registration Number</label>
+          <input type="text" id="registrationNumber" name="registrationNumber" placeholder="e.g. AAU2026001" required autofocus />
+        </div>
+        <button type="submit" class="btn btn-primary">Log In</button>
+      </form>
+
+      <div class="footer-link">
+        New here? <a href="/student/register">Register your device</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
