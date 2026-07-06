@@ -35,7 +35,7 @@ const studentSchema = new mongoose.Schema(
       required: [true, 'Device fingerprint is required'],
       trim: true,
       unique: true,
-      maxlength: 255,
+      maxlength: 350,
     },
     registrationDate: {
       type: String, // stored as YYYY-MM-DD for easy filtering/reporting
