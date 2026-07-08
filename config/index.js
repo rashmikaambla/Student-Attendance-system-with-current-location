@@ -55,6 +55,11 @@ const config = {
     longitude: parseFloat(process.env.CAMPUS_LONGITUDE) || 72.9289,
     radiusMeters: parseFloat(process.env.CAMPUS_RADIUS_METERS) || 800,
   },
+  email: {
+    user: process.env.EMAIL,
+    password: process.env.EMAIL_PASSWORD,
+    rector: process.env.RECTOR_EMAIL,
+  },
 };
 
 module.exports = config;

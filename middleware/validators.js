@@ -31,7 +31,7 @@ const registrationValidationRules = [
     .trim()
     .notEmpty()
     .withMessage('Device fingerprint could not be generated. Please enable JavaScript and try again.')
-    .isLength({ max: 255 })
+    .isLength({ max: 350 })
     .withMessage('Device fingerprint exceeds maximum length'),
 ];
 

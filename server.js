@@ -5,7 +5,7 @@
  * middleware, view engine, routes, and error handlers.
  * -----------------------------------------------------------------------
  */
-
+require("dotenv").config();
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
@@ -18,6 +18,7 @@ const connectDB = require('./config/db');
 const indexRoutes = require('./routes/indexRoutes');
 const studentRoutes = require('./routes/studentRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+require('./services/cronService'); // <-- Add this line
 
 const {
   notFoundHandler,

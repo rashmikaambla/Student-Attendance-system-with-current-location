@@ -1,86 +1,391 @@
 <!DOCTYPE html>
 <html lang="en">
-<%- include('../partials/head') %>
-<body>
-  <%- include('../partials/brandbar') %>
-  <div class="page">
-    <div class="card card--wide">
-      <p class="eyebrow">Admin</p>
-      <h1 class="title">Attendance Overview</h1>
-      <p class="subtitle">Records for <%= selectedDate %></p>
 
-      <form method="GET" action="/admin/dashboard" class="toolbar">
-        <div class="field" style="margin-bottom: 0;">
-          <label for="date">Filter by date</label>
-          <input type="date" id="date" name="date" value="<%= selectedDate %>" onchange="this.form.submit()" />
-        </div>
-        <a href="/admin/report/download?date=<%= selectedDate %>" class="btn btn-accent" style="width: auto; padding: 11px 18px; text-decoration:none;">Download PDF Report</a>
+<%- include('../partials/head') %>
+
+<body>
+
+<%- include('../partials/brandbar') %>
+
+<div class="page">
+
+  <div class="card card--wide">
+
+    <p class="eyebrow">
+      Admin Panel
+    </p>
+
+    <h1 class="title">
+      Attendance Dashboard
+    </h1>
+
+    <p class="subtitle">
+      Attendance Report - <%= selectedDate %>
+    </p>
+
+    <%
+      const filter = typeof selectedFilter !== "undefined"
+        ? selectedFilter
+        : "registered";
+    %>
+
+    <!-- ====================================== -->
+    <!-- Toolbar -->
+    <!-- ====================================== -->
+
+    <div
+      style="
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        flex-wrap:wrap;
+        gap:15px;
+        margin-bottom:25px;
+      "
+    >
+
+      <form
+        method="GET"
+        action="/admin/dashboard"
+        style="
+          display:flex;
+          gap:10px;
+          align-items:center;
+        "
+      >
+
+        <input
+          type="date"
+          name="date"
+          value="<%= selectedDate %>"
+          onchange="this.form.submit()"
+        />
+
       </form>
 
-      <div class="stat-grid">
-        <div class="stat-tile">
-          <div class="num"><%= stats.totalStudents %></div>
-          <div class="lbl">Registered Students</div>
-        </div>
-        <div class="stat-tile">
-          <div class="num"><%= stats.presentStudents %></div>
-          <div class="lbl">Present Today</div>
-        </div>
-        <div class="stat-tile">
-          <div class="num"><%= stats.absentStudents %></div>
-          <div class="lbl">Absent</div>
-        </div>
-        <div class="stat-tile">
-          <div class="num"><%= stats.studentsInsideCampus %></div>
-          <div class="lbl">Inside Campus</div>
-        </div>
-        <div class="stat-tile">
-          <div class="num"><%= stats.studentsOutsideCampus %></div>
-          <div class="lbl">Outside Campus</div>
-        </div>
-        <div class="stat-tile">
-          <div class="num"><%= stats.deviceChangedAttempts %></div>
-          <div class="lbl">Device Mismatch Attempts</div>
-        </div>
+      <div
+        style="
+          display:flex;
+          gap:10px;
+          flex-wrap:wrap;
+        "
+      >
+
+        <a
+          href="/admin/report/download?date=<%= selectedDate %>&type=present"
+          class="btn btn-accent"
+          style="width:auto;"
+        >
+          Present Report
+        </a>
+
+        <a
+          href="/admin/report/download?date=<%= selectedDate %>&type=absent"
+          class="btn btn-accent"
+          style="width:auto;"
+        >
+          Absent Report
+        </a>
+
+        <a
+          href="/admin/report/download?date=<%= selectedDate %>&type=problematic"
+          class="btn btn-accent"
+          style="width:auto;"
+        >
+          Problematic Report
+        </a>
+
       </div>
 
-      <table class="records">
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Reg. No.</th>
-            <th>Time</th>
-            <th>Status</th>
-            <th>Match %</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% details.forEach(function (row) { %>
-            <tr>
-              <td style="font-family: var(--font-body);"><%= row.name %></td>
-              <td><%= row.registrationNumber %></td>
-              <td><%= row.attendanceTime %></td>
-              <td>
-                <% if (row.attendanceStatus === 'PRESENT') { %>
-                  <span class="pill pill-present">Present</span>
-                <% } else if (row.attendanceStatus === 'DEVICE_MISMATCH') { %>
-                  <span class="pill pill-mismatch">Device Mismatch</span>
-                <% } else if (row.attendanceStatus === 'OUTSIDE_CAMPUS') { %>
-                  <span class="pill pill-outside">Outside Campus</span>
-                <% } else { %>
-                  <span class="pill pill-absent">Absent</span>
-                <% } %>
-              </td>
-              <td><%= row.fingerprintMatchPercentage !== null ? row.fingerprintMatchPercentage + '%' : '-' %></td>
-            </tr>
-          <% }); %>
-        </tbody>
-      </table>
-
-      <form method="POST" action="/admin/logout" style="margin-top: 24px;">
-        <button type="submit" class="btn btn-ghost" style="width: auto; padding: 10px 18px;">Log Out</button>
-      </form>
     </div>
+
+    <!-- ====================================== -->
+    <!-- Search -->
+    <!-- ====================================== -->
+
+    <input
+      type="text"
+      id="searchBox"
+      placeholder="Search by Name, Registration Number or Mobile Number..."
+      style="
+        width:100%;
+        padding:12px;
+        margin-bottom:25px;
+        border-radius:8px;
+        border:1px solid #ccc;
+        font-size:15px;
+      "
+    />
+
+    <!-- ====================================== -->
+    <!-- Statistics -->
+    <!-- ====================================== -->
+
+    <div class="stat-grid">
+
+      <a
+        href="/admin/dashboard?date=<%= selectedDate %>&filter=registered"
+        class="stat-tile"
+        style="text-decoration:none;color:inherit;"
+      >
+
+        <div class="num">
+          <%= stats.totalStudents %>
+        </div>
+
+        <div class="lbl">
+          Registered Students
+        </div>
+
+      </a>
+
+      <a
+        href="/admin/dashboard?date=<%= selectedDate %>&filter=present"
+        class="stat-tile"
+        style="text-decoration:none;color:inherit;"
+      >
+
+        <div class="num">
+          <%= stats.presentStudents %>
+        </div>
+
+        <div class="lbl">
+          Present
+        </div>
+
+      </a>
+
+      <a
+        href="/admin/dashboard?date=<%= selectedDate %>&filter=absent"
+        class="stat-tile"
+        style="text-decoration:none;color:inherit;"
+      >
+
+        <div class="num">
+          <%= stats.absentStudents %>
+        </div>
+
+        <div class="lbl">
+          Absent
+        </div>
+
+      </a>
+
+      <a
+        href="/admin/dashboard?date=<%= selectedDate %>&filter=problematic"
+        class="stat-tile"
+        style="text-decoration:none;color:inherit;"
+      >
+
+        <div class="num">
+          <%= stats.problematicStudents %>
+        </div>
+
+        <div class="lbl">
+          Problematic
+        </div>
+
+      </a>
+
+    </div>
+
+    <!-- ====================================== -->
+    <!-- STUDENT TABLE -->
+    <!-- ====================================== -->
+    <table class="records searchTable">
+
+      <thead>
+
+        <tr>
+
+          <th>Name</th>
+
+          <th>Registration No.</th>
+
+          <th>Mobile Number</th>
+
+          <th>Status</th>
+
+          <th>Time</th>
+
+          <th>Fingerprint</th>
+
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        <% details.forEach(function(student){ %>
+
+          <% if (
+
+              filter === "registered" ||
+
+              (filter === "present" &&
+               student.attendanceStatus === "PRESENT") ||
+
+              (filter === "absent" &&
+               student.attendanceStatus === "ABSENT") ||
+
+              (filter === "problematic" &&
+              (
+                student.attendanceStatus === "DEVICE_MISMATCH" ||
+                student.attendanceStatus === "OUTSIDE_CAMPUS"
+              ))
+
+          ) { %>
+
+          <tr>
+
+            <td>
+
+              <%= student.name %>
+
+            </td>
+
+            <td>
+
+              <%= student.registrationNumber %>
+
+            </td>
+
+            <td>
+
+              <%= student.mobileNumber || "-" %>
+
+            </td>
+
+            <td>
+
+              <% if(student.attendanceStatus === "PRESENT"){ %>
+
+                <span class="pill pill-present">
+
+                  Present
+
+                </span>
+
+              <% } else if(student.attendanceStatus === "ABSENT"){ %>
+
+                <span class="pill pill-absent">
+
+                  Absent
+
+                </span>
+
+              <% } else if(student.attendanceStatus === "DEVICE_MISMATCH"){ %>
+
+                <span class="pill pill-mismatch">
+
+                  Device Mismatch
+
+                </span>
+
+              <% } else if(student.attendanceStatus === "OUTSIDE_CAMPUS"){ %>
+
+                <span class="pill pill-outside">
+
+                  Outside Campus
+
+                </span>
+
+              <% } %>
+
+            </td>
+
+            <td>
+
+              <%= student.attendanceTime %>
+
+            </td>
+
+            <td>
+
+              <%= student.fingerprintMatchPercentage !== null
+                    ? student.fingerprintMatchPercentage + "%"
+                    : "-" %>
+
+            </td>
+
+          </tr>
+
+          <% } %>
+
+        <% }) %>
+
+      </tbody>
+
+    </table>
+        <!-- ====================================== -->
+    <!-- Logout -->
+    <!-- ====================================== -->
+
+    <form
+      method="POST"
+      action="/admin/logout"
+      style="margin-top:30px;"
+    >
+
+      <button
+        type="submit"
+        class="btn btn-ghost"
+        style="
+          width:auto;
+          padding:10px 18px;
+        "
+      >
+
+        Logout
+
+      </button>
+
+    </form>
+
   </div>
+
+</div>
+
+<!-- ====================================== -->
+<!-- Search Script -->
+<!-- ====================================== -->
+
+<script>
+
+const searchBox =
+  document.getElementById("searchBox");
+
+searchBox.addEventListener("keyup", function () {
+
+  const value =
+    this.value.toLowerCase();
+
+  const rows =
+    document.querySelectorAll(
+      ".searchTable tbody tr"
+    );
+
+  rows.forEach(row => {
+
+    const text =
+      row.innerText.toLowerCase();
+
+    if (text.includes(value)) {
+
+      row.style.display = "";
+
+    } else {
+
+      row.style.display = "none";
+
+    }
+
+  });
+
+});
+
+</script>
+
 </body>
+
 </html>
